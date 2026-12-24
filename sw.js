@@ -28,3 +28,21 @@ self.addEventListener('fetch',e=>{
  }catch{return await c.match(key)||Response.error()}
  })())
 })
+
+self.addEventListener('message',event=>{
+ if(event.data==='taqa-push-ready')event.ports[0]?.postMessage(true)
+})
+self.addEventListener('push',event=>{
+ let data={}
+ try{data=event.data.json()}catch{}
+ const path=data.kind==='admin'?'https://taqa.topshell512.chatgpt.site/admin#review':'https://taqatuka.github.io/#thong-bao'
+ event.waitUntil(self.registration.showNotification('Taqa · Truyện Việt',{
+ body:data.body||'Bạn có thông báo mới.',icon:'/taqa-192.png',data:{path}
+ }))
+})
+self.addEventListener('notificationclick',event=>{
+ event.notification.close()
+ const target=event.notification.data?.path
+ const url=target==='https://taqa.topshell512.chatgpt.site/admin#review'?target:'https://taqatuka.github.io/#thong-bao'
+ event.waitUntil(self.clients.openWindow(url))
+})
