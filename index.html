@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Taqa truyện việt</title>
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/taqa-180.png"><meta name="theme-color" content="#6743d5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Taqa"><title>Taqa truyện việt</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#fffaf0;color:#231f1b;font:16px/1.55 Arial,sans-serif}header,main{width:min(1160px,92%);margin:auto}header,nav,.row,section{display:flex;align-items:center;justify-content:space-between;gap:16px}header{padding:20px 0;border-bottom:2px solid}a,button{color:inherit;text-decoration:none;cursor:pointer;font:bold 16px Arial}button,.btn{padding:12px 18px;background:transparent;border:1.6px solid;border-radius:8px;display:inline-block}.btn{background:#bd3925;color:white;border-color:#251e18;box-shadow:3px 3px #251e18}a:hover,button:hover{color:#b23723}.btn:hover{background:#912918;color:white}.logo,h1,h2,h3{font:bold 32px/1.15 Georgia,serif;letter-spacing:-1px;margin:0}.logo span,small{color:#b33621}small{font-weight:bold;letter-spacing:1.5px;font-size:14px}section{padding:44px 0;gap:5%}article{flex:1}h1{font-size:clamp(44px,5vw,72px);line-height:1.04;margin:15px 0;letter-spacing:-2px}p{max-width:42ch;margin:16px 0 24px;font-size:18px}.art{display:block;overflow:hidden;aspect-ratio:1.84;width:56%;transform:rotate(-1deg);box-shadow:5px 6px #bc4029;background:white}.art img,.cover img{width:100%;display:block}.row{border-top:2px solid;padding:24px 0;flex-wrap:wrap}input,select{font:inherit;background:white;border:1px solid;border-radius:7px;padding:9px;max-width:100%}.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding-bottom:50px}.cover{aspect-ratio:1.85;overflow:hidden;border:2px solid #222;background:white}.cover img{margin-top:-.5%}h3{margin:14px 0 6px;font-size:26px}.meta{font:16px Arial;color:#66594d}.pages{max-width:880px;margin:16px auto;text-align:center}.pages img{width:100%;display:block;margin-bottom:14px}.bar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:center;margin:18px auto}.bar button,.bar select{padding:10px}.bar button:disabled{opacity:.4;cursor:default}footer{text-align:center;padding:25px;border-top:1px solid}
 @media(max-width:760px){section{display:block;padding:25px 0}.art{width:100%;margin:28px 0 8px}.grid{grid-template-columns:1fr}.logo,h2{font-size:25px}nav{gap:12px}nav a{font-size:14px}header{gap:8px;flex-wrap:wrap}.logo{font-size:22px}.row{padding:16px 0}input{width:100%}h1{font-size:42px}.bar button{font-size:14px}}
@@ -30,5 +30,81 @@ app.innerHTML='<p>Chưa tải được tủ truyện.</p><button onclick="locati
 for(const book of books)book.pages=book.pages.map(path=>new URL(path,"https://taqa.topshell512.chatgpt.site/").href)
 onhashchange=render;render()
 }
-</script></html>
+</script><style>
+#installBox{border:0;border-radius:22px;padding:24px;width:min(92%,420px);background:#faf9ff;color:#191829;font:16px/1.55 Arial,sans-serif}
+#installBox::backdrop{background:#111128a6}#installBox img{border-radius:18px;width:70px;float:left;margin-right:14px}
+#installBox h2{font-size:24px;padding-top:18px;margin-bottom:32px}#installBox p{font-size:16px;margin:12px 0}
+#installBox button{color:#fff;background:#6743d5;border:0}#installBox .close{background:transparent;color:#251b46}
+#installApp{font-size:14px;border-radius:22px;padding:9px 14px;background:var(--accent,#6743d5);color:var(--contrast,white);border:0}
+#installBox [hidden],#installApp[hidden]{display:none}
+@media(max-width:760px){body header nav:has(#installApp){gap:12px;flex-wrap:wrap}body header nav:has(#installApp) a{font-size:14px}#installApp{font-size:13px;padding:8px 12px}}
+@media(display-mode:standalone){body{padding-bottom:env(safe-area-inset-bottom)}}
+</style>
+<dialog id="installBox"><img src="/taqa-180.png" alt=""><h2>Cài Taqa</h2>
+<p><b>iPhone và iPad</b><br>Mở bằng Safari, chọn Chia sẻ, sau đó chọn Thêm vào Màn hình chính. Bật Mở dưới dạng ứng dụng web nếu có, rồi nhấn Thêm.</p>
+<p><b>Android</b><br>Mở bằng Chrome, nhấn ⋮, chọn Thêm vào màn hình chính rồi chọn Cài đặt.</p>
+<p>Trong truyện, chọn <b>Tải ngoại tuyến</b> để đọc khi mất mạng.</p>
+<button id="nativeInstall" hidden>Cài ngay</button><button class="close">Đóng</button></dialog>
+<script>
+(()=>{
+const box=document.querySelector('#installBox'),native=document.querySelector('#nativeInstall'),install=document.createElement('button')
+let pending
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone
+install.id='installApp';install.textContent='Cài ứng dụng'
+box.querySelector('.close').onclick=()=>box.close()
+install.onclick=()=>box.showModal()
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pending=e;native.hidden=false})
+native.onclick=async()=>{if(pending){await pending.prompt();await pending.userChoice;pending=null;native.hidden=true}}
+window.addEventListener('appinstalled',()=>{install.hidden=true;box.close()})
+const supported='serviceWorker' in navigator&&'caches' in window
+if(supported)navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{})
+function reader(){
+const bar=document.querySelector('#mode')?.parentElement
+if(!bar||!supported||typeof books==='undefined'||bar.querySelector('#offline'))return
+const b=books.find(x=>x.id===location.hash.split('/')[1])
+if(!b)return
+const btn=document.createElement('button')
+btn.id='offline';btn.textContent='Tải ngoại tuyến';bar.append(btn)
+let downloaded=false
+const show=()=>btn.textContent=downloaded?'Xóa bản ngoại tuyến':'Tải ngoại tuyến'
+caches.open('taqa-books-v1').then(async c=>{
+const found=await Promise.all(b.pages.map(p=>c.match(p)))
+if(!btn.disabled){downloaded=found.every(Boolean);show()}
+}).catch(()=>{})
+btn.onclick=async()=>{
+btn.disabled=true
+try{
+const c=await caches.open('taqa-books-v1')
+if(downloaded){
+if(!confirm('Xóa bản tải xuống trên thiết bị này?'))return
+for(const p of b.pages)await c.delete(p)
+downloaded=false;show();return
+}
+const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,12000))])
+if(!reg.active)throw Error()
+const shell=await caches.open('taqa-shell-v1'),feed='https://taqa.topshell512.chatgpt.site/truyen.js'
+if(!await shell.match(feed))await shell.put(feed,await fetch(feed,{mode:'no-cors',credentials:'omit'}))
+for(let i=0;i<b.pages.length;i++){
+btn.textContent='Đang tải '+(i+1)+' / '+b.pages.length
+const p=b.pages[i]
+if(await c.match(p))continue
+const img=new Image();img.src=p;await img.decode()
+await c.put(p,await fetch(p,{mode:'no-cors',credentials:'omit'}))
+}
+downloaded=true;show()
+}catch{btn.textContent='Tải lại';alert('Chưa tải đủ truyện. Kiểm tra kết nối, dung lượng trống và thử lại.')}
+finally{btn.disabled=false}
+}
+}
+window.addEventListener('DOMContentLoaded',()=>{
+if(!standalone()){
+document.querySelector('nav').append(install)
+if(new URLSearchParams(location.search).has('install')){box.showModal();history.replaceState(null,'','/'+location.hash)}
+}
+reader()
+new MutationObserver(reader).observe(document.querySelector('main'),{childList:true})
+})
+})()
+</script>
+</html>
 
